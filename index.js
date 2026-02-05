@@ -91,7 +91,6 @@ io.on("connection", (socket) => {
     if (room.size === 2) {
       const playerSocketIds = Array.from(room);
 
-      // --- CORREÇÃO 1: Player agora é OBJETO ---
       gameStates[roomCode] = {
         board: Array(9).fill(null),
         currentTurn: "X",
@@ -117,7 +116,6 @@ io.on("connection", (socket) => {
     if (!game) return;
     if (game.winner || game.isDraw) return;
 
-    // --- CORREÇÃO 2: Acessa .symbol ---
     const playerSymbol = game.players[socket.id]?.symbol;
 
     if (game.currentTurn !== playerSymbol) return;
@@ -155,13 +153,11 @@ io.on("connection", (socket) => {
     }
   });
 
-  // --- NOVA LÓGICA DE PLAY AGAIN ---
   socket.on("play_again", (roomCode) => {
     const game = gameStates[roomCode];
 
     if (!game) return;
 
-    // Agora isso funciona porque players[id] é um objeto
     if (game.players[socket.id]) {
       game.players[socket.id].wantsToPlayAgain = true;
     }
@@ -174,7 +170,6 @@ io.on("connection", (socket) => {
       game.winner = null;
       game.isDraw = false;
 
-      // Reset flags com chaves para evitar warning
       players.forEach((p) => {
         p.wantsToPlayAgain = false;
       });
@@ -186,6 +181,8 @@ io.on("connection", (socket) => {
       });
     } else {
       socket.emit("waiting_opponent_play_again");
+
+      socket.to(roomCode).emit("opponent_wants_play_again");
     }
   });
 
